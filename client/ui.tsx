@@ -121,7 +121,7 @@ export function Label({
   );
 }
 export function ProviderIcon({
-  provider,
+  provider: providerId,
   theme,
   old = false,
 }: {
@@ -129,6 +129,7 @@ export function ProviderIcon({
   theme: Theme;
   old?: boolean;
 }) {
+  const provider = providerId === "codex-ee" ? "codex" : providerId;
   const p = palette(theme),
     color = old ? p.dim : p.muted;
   return (

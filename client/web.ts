@@ -62,7 +62,7 @@ export function providerSvg(provider: string, size: number, color: string) {
       fillRule: provider === "codex" || provider === "deepseek" ? "evenodd" : undefined,
       "aria-hidden": true,
     },
-    createElement("path", { d: providerPaths[provider] }),
+    createElement("path", { d: providerPaths[provider], transform: provider === "antigravity" ? "translate(12 12) scale(0.24) translate(-55.738 -56.945)" : undefined }),
   );
 }
 
@@ -253,6 +253,17 @@ export function hideNativeWorkspaces(enabled: boolean) {
       if (!sidebar) continue;
       const list = sidebar.querySelector('[data-testid="sidebar-project-workspace-list-scroll"]');
       if (!list || ![...targets.keys()].some(section => section === list || section.contains(list))) continue;
+      // The 0.19 workspace container also hosts an overlay. Let it shrink to
+      // its content after hiding the native list instead of sharing the nav height.
+      const divider = sidebar.querySelector('[data-testid="sidebar-nav-separator"]');
+      for (const child of sidebar.children) {
+        if (divider && child.previousElementSibling === divider && child.contains(list) && !child.contains(block)) {
+          const nav = sidebar.querySelector('[data-testid="sidebar-nav-scroll"]');
+          if (nav?.contains(block)) set(nav, "max-height", "none");
+          set(child, "flex", "0 0 auto");
+          set(divider, "display", "none");
+        }
+      }
       let group = block.parentElement;
       while (group && group !== sidebar) {
         set(group, "flex", "1 1 0%");
